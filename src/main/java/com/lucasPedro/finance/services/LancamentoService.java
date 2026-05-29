@@ -1,8 +1,8 @@
 package com.lucasPedro.finance.services;
 
-import com.lucasPedro.finance.dtos.CategoriaDTO;
 import com.lucasPedro.finance.dtos.CreateLancamentoRequest;
 import com.lucasPedro.finance.dtos.LancamentoDTO;
+import com.lucasPedro.finance.dtos.LancamentoUpdateDTO;
 import com.lucasPedro.finance.exceptions.CategoriaNotFound;
 import com.lucasPedro.finance.exceptions.LancamentoNotFound;
 import com.lucasPedro.finance.exceptions.PessoaNotFound;
@@ -14,6 +14,7 @@ import com.lucasPedro.finance.models.TipoLancamento;
 import com.lucasPedro.finance.repositories.CategoriaRepository;
 import com.lucasPedro.finance.repositories.LancamentoRepository;
 import com.lucasPedro.finance.repositories.PessoaRepository;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -72,9 +73,29 @@ public class LancamentoService {
     }
 
 
-    public LancamentoDTO update(LancamentoDTO dto){
-        Lancamento lancamento =lancamentoRepository.save(dto.lancamento());
-        return new LancamentoDTO(lancamento);
+    public LancamentoDTO update(LancamentoUpdateDTO dto, Long id){
+
+        Lancamento lancamento = lancamentoRepository.findById(id)
+                .orElseThrow(() -> new LancamentoNotFound("lancamento nao encontrado"));
+        Categoria categoria = categoriaRepository.findById(dto.categoria())
+                .orElseThrow(() -> new CategoriaNotFound("Categoria nao encontrada"));
+        Pessoa pessoa = pessoaRepository.findById(dto.pessoa())
+                .orElseThrow(()-> new PessoaNotFound("pessoa nao encontrada"));
+
+        lancamento.setCategoria(categoria);
+        lancamento.setTipoLancamento(dto.tipo());
+        lancamento.setDataVencimento(dto.dataVencimento());
+        lancamento.setValor(dto.valor());
+        lancamento.setDataPagamento(dto.dataPagamento());
+        lancamento.setDescricao(dto.descricao());
+        lancamento.setObservacao(dto.observacao());
+        lancamento.setPessoa(pessoa);
+        Lancamento lancamentoAtualizado = lancamentoRepository.save(lancamento);
+        return new LancamentoDTO(lancamentoAtualizado);
+    }
+
+    public void delete(Long id){
+        lancamentoRepository.deleteById(id);
     }
 
 

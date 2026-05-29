@@ -2,11 +2,11 @@ package com.lucasPedro.finance.services;
 
 import com.lucasPedro.finance.dtos.CreatePessoaRequest;
 import com.lucasPedro.finance.dtos.PessoaDTO;
+import com.lucasPedro.finance.dtos.PessoaUpdateDTO;
 import com.lucasPedro.finance.exceptions.PessoaNotFound;
 import com.lucasPedro.finance.models.Endereco;
 import com.lucasPedro.finance.models.Pessoa;
 import com.lucasPedro.finance.repositories.PessoaRepository;
-import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,12 +47,17 @@ public class PessoaService {
     }
 
     @Transactional
-    public PessoaDTO atualizar(@Valid Pessoa request) {
-        if(request.getId() == null){
-            throw new RuntimeException("Id da pessoa nullo");
-        }
+    public PessoaDTO atualizar(PessoaUpdateDTO request, Long id) {
+        Pessoa pessoa = pessoaRepository.findById(id)
+                .orElseThrow(() -> new PessoaNotFound("pessoa nao encontrada"));
+        pessoa.setNome(request.nome());
+        pessoa.setAtivo(request.ativo());
+        pessoa.setEndereco(request.endereco());
+        Pessoa pessoasalva = pessoaRepository.save(pessoa);
+        return new PessoaDTO(pessoasalva);
+    }
 
-        Pessoa pessoa = pessoaRepository.save(request);
-        return new PessoaDTO(pessoa);
+    public void delete(Long id) {
+        pessoaRepository.deleteById(id);
     }
 }

@@ -2,6 +2,7 @@ package com.lucasPedro.finance.controllers;
 
 import com.lucasPedro.finance.dtos.CreateLancamentoRequest;
 import com.lucasPedro.finance.dtos.LancamentoDTO;
+import com.lucasPedro.finance.dtos.LancamentoUpdateDTO;
 import com.lucasPedro.finance.models.Lancamento;
 import com.lucasPedro.finance.models.Pessoa;
 import com.lucasPedro.finance.services.LancamentoService;
@@ -50,8 +51,15 @@ public class LancamentoController {
         return ResponseEntity.created(uri).body(new LancamentoDTO(lancamento));
     }
 
-    @PutMapping()
-    public ResponseEntity<LancamentoDTO> update(@RequestBody @Valid LancamentoDTO lancamentoDTO){
-        return ResponseEntity.ok().body(lancamentoService.update(lancamentoDTO));
+    @PutMapping("/{id}")
+    public ResponseEntity<LancamentoDTO> update(@RequestBody @Valid LancamentoUpdateDTO lancamentoDTO, @PathVariable Long id){
+        return ResponseEntity.ok().body(lancamentoService.update(lancamentoDTO, id));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id){
+        lancamentoService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }

@@ -2,6 +2,7 @@ package com.lucasPedro.finance.controllers;
 
 import com.lucasPedro.finance.dtos.CreatePessoaRequest;
 import com.lucasPedro.finance.dtos.PessoaDTO;
+import com.lucasPedro.finance.dtos.PessoaUpdateDTO;
 import com.lucasPedro.finance.models.Pessoa;
 import com.lucasPedro.finance.services.PessoaService;
 import jakarta.validation.Valid;
@@ -43,8 +44,14 @@ public class PessoaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PessoaDTO> atualizar(@RequestBody @Valid PessoaDTO request,
+    public ResponseEntity<PessoaDTO> atualizar(@RequestBody @Valid PessoaUpdateDTO request,
                                                @PathVariable Long id){
-            return ResponseEntity.ok(pessoaService.atualizar(request.pessoa()));
+            return ResponseEntity.ok(pessoaService.atualizar(request,id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id){
+        pessoaService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -44,6 +44,17 @@ public class CategoriaController {
         URI uri = uriBuilder.path("categoria/{id}").buildAndExpand(categoriaSalva.getId()).toUri();
         return ResponseEntity.created(uri).body(new CategoriaDTO(categoriaSalva));
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CategoriaDTO> update(@RequestBody @Valid CreateCategoriaRequest request,
+                                               @PathVariable Long id){
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new CategoriaNotFound("categoria nao encontrada"));
+        categoria.setNome(request.nome());
+        Categoria categoriaSalva = categoriaRepository.save(categoria);
+        return ResponseEntity.ok().body(new CategoriaDTO(categoriaSalva));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id){
         categoriaRepository.deleteById(id);
